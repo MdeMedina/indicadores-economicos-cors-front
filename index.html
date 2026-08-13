@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indicadores Económicos & Test de CORS</title>
+  <meta name="description" content="Dashboard de indicadores económicos chilenos y herramienta de prueba de CORS para APIs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="20" x2="12" y2="10"></line>
+            <line x1="18" y1="20" x2="18" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="16"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Indicadores Económicos <span class="badge-env">.env config</span></h1>
+          <p class="subtitle">Consumo de API & Validador de Políticas CORS</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="connectionStatusBadge" class="status-badge status-idle">
+          <span class="pulse-dot"></span>
+          <span class="status-text">Listo para consultar</span>
+        </div>
+        <button id="toggleRawJsonBtn" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Ver JSON Raw
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- CORS & Endpoint Control Console -->
+      <section class="cors-console-card">
+        <div class="console-header">
+          <div class="console-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+              <line x1="6" y1="6" x2="6.01" y2="6"></line>
+              <line x1="6" y1="18" x2="6.01" y2="18"></line>
+            </svg>
+            <h3>Configuración de Endpoint & Prueba de CORS</h3>
+          </div>
+          <div class="env-source-tag">
+            <span>Origen predeterminado: <code>import.meta.env.VITE_API_URL</code></span>
+          </div>
+        </div>
+
+        <div class="cors-form">
+          <div class="input-group">
+            <label for="apiUrlInput">URL de la API a consultar:</label>
+            <div class="input-with-actions">
+              <input type="text" id="apiUrlInput" class="form-input" placeholder="https://mindicador.cl/api o http://localhost:8080/api" />
+              <button id="fetchDataBtn" class="btn btn-primary">
+                <svg id="fetchIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Consultar API</span>
+              </button>
+              <button id="useMockDataBtn" class="btn btn-ghost" title="Cargar los datos de ejemplo del prompt si la API no está disponible">
+                Usar Mock
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostics Log & CORS Feedback -->
+        <div id="diagnosticsPanel" class="diagnostics-panel">
+          <div class="diagnostic-item">
+            <span class="diag-label">Estado HTTP:</span>
+            <span id="diagStatus" class="diag-val">-</span>
+          </div>
+          <div class="diagnostic-item">
+            <span class="diag-label">Latencia:</span>
+            <span id="diagLatency" class="diag-val">-</span>
+          </div>
+          <div class="diagnostic-item">
+            <span class="diag-label">CORS / Conexión:</span>
+            <span id="diagCors" class="diag-val">-</span>
+          </div>
+          <div class="diagnostic-item">
+            <span class="diag-label">Última petición:</span>
+            <span id="diagTime" class="diag-val">-</span>
+          </div>
+        </div>
+
+        <div id="corsAlertBox" class="cors-alert hidden"></div>
+      </section>
+
+      <!-- Meta Bar & Quick Stats -->
+      <section id="metaSummarySection" class="meta-section hidden">
+        <div class="meta-grid">
+          <div class="meta-stat">
+            <span class="stat-label">Autor / Fuente</span>
+            <strong id="metaAuthor" class="stat-value">-</strong>
+          </div>
+          <div class="meta-stat">
+            <span class="stat-label">Versión API</span>
+            <strong id="metaVersion" class="stat-value">-</strong>
+          </div>
+          <div class="meta-stat">
+            <span class="stat-label">Fecha de Datos</span>
+            <strong id="metaDate" class="stat-value">-</strong>
+          </div>
+          <div class="meta-stat">
+            <span class="stat-label">Indicadores Cargados</span>
+            <strong id="metaCount" class="stat-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Currency Quick Converter -->
+      <section id="converterSection" class="converter-card hidden">
+        <div class="converter-header">
+          <h4>💱 Conversor Rápido de Divisas (con valores cargados)</h4>
+          <span class="converter-tip">Ingresa un monto en Pesos Chilenos (CLP)</span>
+        </div>
+        <div class="converter-body">
+          <div class="converter-input-wrap">
+            <span class="currency-symbol">$</span>
+            <input type="number" id="converterAmount" value="100000" min="0" step="1000" class="form-input converter-input" />
+            <span class="currency-code">CLP</span>
+          </div>
+          <div class="converter-results" id="converterResults">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Indicator Cards Grid -->
+      <section class="indicators-section">
+        <div class="section-title-row">
+          <h2>Indicadores Económicos</h2>
+          <div class="search-filter-wrap">
+            <input type="text" id="filterInput" class="form-input filter-input" placeholder="Filtrar por nombre o código..." />
+          </div>
+        </div>
+
+        <div id="indicatorsGrid" class="indicators-grid">
+          <!-- Dynamic cards injected here -->
+          <div class="empty-state">
+            <div class="empty-icon">⏳</div>
+            <h3>Esperando consulta</h3>
+            <p>Presiona <strong>"Consultar API"</strong> para probar la respuesta y verificar las cabeceras CORS de tu servidor.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Raw JSON Modal / Drawer -->
+    <div id="rawJsonModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Respuesta JSON Recibida</h3>
+          <div class="modal-actions">
+            <button id="copyJsonBtn" class="btn btn-sm btn-secondary">Copiar JSON</button>
+            <button id="closeModalBtn" class="btn-close">&times;</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <pre><code id="rawJsonCode">// No hay datos cargados aún</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Frontend de Prueba CORS &bull; Desarrollado para probar endpoints de <code>mindicador.cl</code> y APIs Cloud Native.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
